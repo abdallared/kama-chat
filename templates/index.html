@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#D62828">
+    <meta name="description" content="القماش شات - تطبيق محادثات وإدارة مهام للمؤسسات">
+
+    <!-- PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="القماش شات">
+    <meta name="application-name" content="القماش شات">
+    <meta name="msapplication-TileColor" content="#D62828">
+    <meta name="msapplication-TileImage" content="/static/icons/icon-144x144.png">
+
+    <title>القماش شات - Kama Chat</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/logo.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/icon-192x192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/static/icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="/static/icons/icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/static/icons/icon-128x128.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="loading-screen">
+            <div class="loading-content">
+                <div class="logo-container">
+                    <img src="/static/logo.png" alt="القماش شات" class="app-logo">
+                    <h1 class="app-title">القماش شات</h1>
+                    <p class="app-subtitle">Kama Chat</p>
+                </div>
+                <div class="spinner"></div>
+                <p class="loading-text">جاري التحميل...</p>
+            </div>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen" style="display: none;">
+            <div class="login-container">
+                <div class="login-header">
+                    <img src="/static/logo.png" alt="القماش شات" class="app-logo">
+                    <h1 class="app-title">القماش شات</h1>
+                    <p class="app-subtitle">Kama Chat v1.0.0</p>
+
+                    <!-- Install App Button -->
+                    <button id="install-button" class="btn btn-secondary" style="display: none; margin-top: 16px;">
+                        <svg style="width: 20px; height: 20px; margin-left: 8px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>تثبيت التطبيق</span>
+                    </button>
+                </div>
+                
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="username">اسم المستخدم</label>
+                        <input type="text" id="username" name="username" required autocomplete="username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">كلمة المرور</label>
+                        <input type="password" id="password" name="password" required autocomplete="current-password">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span>تسجيل الدخول</span>
+                    </button>
+                    
+                    <div id="login-error" class="error-message" style="display: none;"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main App Screen -->
+        <div id="main-screen" class="screen" style="display: none;">
+            <!-- Bottom Navigation -->
+            <nav class="bottom-nav">
+                <button class="nav-item active" data-page="main">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span class="nav-label">الرئيسية</span>
+                </button>
+
+                <button class="nav-item" data-page="communities">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span class="nav-label">المجتمعات</span>
+                </button>
+
+                <button class="nav-item" data-page="chats">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span class="nav-label">المحادثات</span>
+                    <span class="badge" id="chat-badge" style="display: none;">0</span>
+                </button>
+
+                <button class="nav-item" data-page="users">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span class="nav-label">المستخدمين</span>
+                </button>
+            </nav>
+
+            <!-- Page Container -->
+            <div class="page-container">
+                <!-- Desktop Sidebar (Left Panel) - Only visible on desktop -->
+                <div class="desktop-sidebar">
+                    <!-- Desktop Top Bar -->
+                    <div class="desktop-topbar">
+                        <h1>القماش شات</h1>
+                        <div style="display: flex; gap: 12px;">
+                            <button class="btn-icon" onclick="app.logout()" title="تسجيل الخروج">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                    <polyline points="16 17 21 12 16 7"></polyline>
+                                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Desktop Tabs -->
+                    <div class="desktop-tabs">
+                        <button class="desktop-tab active" data-page="communities" onclick="app.switchTab('communities')">
+                            المجتمعات
+                        </button>
+                        <button class="desktop-tab" data-page="chats" onclick="app.switchTab('chats')">
+                            المحادثات
+                        </button>
+                        <button class="desktop-tab" data-page="tasks" onclick="app.switchTab('tasks')">
+                            المهام
+                        </button>
+                        <button class="desktop-tab" data-page="users" onclick="app.switchTab('users')" style="display: none;" id="users-tab-desktop">
+                            المستخدمين
+                        </button>
+                    </div>
+
+                    <!-- Sidebar Content -->
+                    <div class="desktop-sidebar-content" id="desktop-sidebar-content">
+                        <!-- Pages will be shown here on desktop -->
+                    </div>
+                </div>
+
+                <!-- Desktop Main Area (Right Panel) - Only visible on desktop -->
+                <div class="desktop-main">
+                    <!-- Welcome Screen -->
+                    <div class="desktop-welcome" id="desktop-welcome">
+                        <div class="desktop-welcome-icon">💬</div>
+                        <h2>مرحباً بك في القماش شات</h2>
+                        <p>اختر محادثة أو مجتمع من القائمة لبدء المحادثة</p>
+                        <button onclick="app.logout()" class="btn btn-danger" style="margin-top: 20px; padding: 12px 24px;">
+                            تسجيل الخروج
+                        </button>
+                    </div>
+
+                    <!-- Community Detail and Chat Interface will show here -->
+                    <div id="desktop-main-content"></div>
+                </div>
+
+                <!-- Main Page (الرئيسية) -->
+                <div id="main-page" class="page active">
+                    <div id="main-content" class="main-dashboard">
+                        <!-- Content will be loaded by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Communities Page -->
+                <div id="communities-page" class="page">
+                    <!-- Search Bar -->
+                    <div class="search-bar-container">
+                        <div class="search-bar">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            <input type="text" id="communities-search" class="search-input" placeholder="ابحث عن مجتمع..." autocomplete="off">
+                            <button class="search-clear-btn" id="communities-search-clear" style="display: none;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="communities-list" class="content-list"></div>
+                    <button class="floating-action-btn" id="add-community-btn" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Community Detail Page -->
+                <div id="community-detail-page" class="page">
+                    <div class="page-header">
+                        <button class="btn-icon" onclick="app.backToCommunities()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
+                            </svg>
+                        </button>
+                        <h2 class="page-title" id="community-detail-title">المجتمع</h2>
+                        <button class="btn-icon" id="add-group-btn" style="display: none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="community-detail-info" class="card" style="margin: 16px;"></div>
+                    <div style="padding: 0 16px;">
+                        <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;">المجموعات</h3>
+                    </div>
+                    <!-- Groups Search Bar -->
+                    <div class="search-bar-container">
+                        <div class="search-bar">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            <input type="text" id="groups-search" class="search-input" placeholder="ابحث عن مجموعة..." autocomplete="off">
+                            <button class="search-clear-btn" id="groups-search-clear" style="display: none;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="community-groups-list" class="content-list"></div>
+                </div>
+
+                <!-- Chats Page -->
+                <div id="chats-page" class="page">
+                    <!-- Chats Search Bar -->
+                    <div class="search-bar-container">
+                        <div class="search-bar">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            <input type="text" id="chats-search" class="search-input" placeholder="ابحث عن محادثة..." autocomplete="off">
+                            <button class="search-clear-btn" id="chats-search-clear" style="display: none;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="chats-list" class="content-list"></div>
+                </div>
+
+                <!-- Chat Interface Page -->
+                <div id="chat-interface-page" class="page">
+                    <div class="page-header">
+                        <button class="btn-icon" onclick="app.backToChats()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
+                            </svg>
+                        </button>
+                        <h2 class="page-title" id="chat-name">المحادثة</h2>
+                        <button class="btn-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="1"></circle>
+                                <circle cx="12" cy="5" r="1"></circle>
+                                <circle cx="12" cy="19" r="1"></circle>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Chat Tabs (Only visible for GROUP chats) -->
+                    <div id="chat-tabs" class="chat-tabs" style="display: none;">
+                        <button class="chat-tab active" data-tab="messages" onclick="app.switchChatTab('messages')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <span>المحادثة</span>
+                        </button>
+                        <button class="chat-tab" data-tab="tasks" onclick="app.switchChatTab('tasks')">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                                <path d="M9 11l3 3L22 4"></path>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                            </svg>
+                            <span>المهام</span>
+                        </button>
+                    </div>
+
+                    <!-- Messages Tab Content -->
+                    <div id="chat-messages-tab" class="chat-tab-content active">
+                        <div id="chat-messages" class="chat-messages"></div>
+                        <div class="chat-input-container">
+                            <button class="btn-icon" id="attach-file-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                                </svg>
+                            </button>
+                            <input type="file" id="file-input" style="display: none;" multiple>
+                            <input type="text" id="message-input" class="chat-input" placeholder="اكتب رسالة...">
+                            <button class="btn-icon" id="voice-record-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                                </svg>
+                            </button>
+                            <button class="btn-icon btn-send" id="send-message-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tasks Tab Content (Only for GROUP chats) -->
+                    <div id="chat-tasks-tab" class="chat-tab-content">
+                        <div id="group-tasks-list" class="group-tasks-list"></div>
+                        <!-- Add Task Button (Only for Managers and Admins) -->
+                        <button class="floating-action-btn" id="add-group-task-btn" style="display: none;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tasks Page -->
+                <div id="tasks-page" class="page">
+                    <div class="tabs">
+                        <button class="tab active" data-status="all">الكل</button>
+                        <button class="tab" data-status="pending">قيد الانتظار</button>
+                        <button class="tab" data-status="in_progress">قيد التنفيذ</button>
+                        <button class="tab" data-status="completed">مكتملة</button>
+                    </div>
+
+                    <div id="tasks-list" class="content-list"></div>
+                    <button class="floating-action-btn" id="add-task-btn" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Profile Page -->
+                <div id="profile-page" class="page">
+                    <div id="profile-content" class="profile-content"></div>
+                </div>
+
+                <!-- Users Page -->
+                <div id="users-page" class="page">
+                    <!-- Users Search Bar -->
+                    <div class="search-bar-container">
+                        <div class="search-bar">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            <input type="text" id="users-search" class="search-input" placeholder="ابحث عن مستخدم للمحادثة..." autocomplete="off">
+                            <button class="search-clear-btn" id="users-search-clear" style="display: none;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="users-list" class="list-container"></div>
+                    <button class="floating-action-btn" id="add-user-btn" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Community Modal -->
+    <div class="modal-overlay" id="add-community-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة مجتمع جديد</h3>
+                <button class="modal-close" onclick="app.closeModal('add-community-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-community-form">
+                    <div class="form-group">
+                        <label class="form-label">اسم المجتمع *</label>
+                        <input type="text" class="form-input" id="community-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الوصف</label>
+                        <textarea class="form-textarea" id="community-description"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('add-community-modal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="app.submitCommunityForm()">إضافة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal-overlay" id="add-task-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة مهمة جديدة</h3>
+                <button class="modal-close" onclick="app.closeModal('add-task-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-task-form">
+                    <div class="form-group">
+                        <label class="form-label">عنوان المهمة *</label>
+                        <input type="text" class="form-input" id="task-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الوصف</label>
+                        <textarea class="form-textarea" id="task-description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الأولوية *</label>
+                        <select class="form-select" id="task-priority">
+                            <option value="LOW">منخفضة</option>
+                            <option value="MEDIUM" selected>متوسطة</option>
+                            <option value="HIGH">عالية</option>
+                            <option value="URGENT">عاجلة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">تاريخ الاستحقاق</label>
+                        <input type="date" class="form-input" id="task-due-date">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('add-task-modal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="app.submitTaskForm()">إضافة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal-overlay" id="add-user-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة مستخدم جديد</h3>
+                <button class="modal-close" onclick="app.closeModal('add-user-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-user-form" onsubmit="event.preventDefault(); app.submitUserForm();">
+                    <div class="form-group">
+                        <label class="form-label">اسم المستخدم *</label>
+                        <input type="text" class="form-input" id="user-username" required
+                               placeholder="مثال: ahmed123"
+                               autocomplete="off"
+                               pattern="[a-zA-Z0-9_]+"
+                               title="حروف وأرقام فقط (بدون مسافات)">
+                        <small class="form-helper">حروف وأرقام فقط (بدون مسافات)</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني *</label>
+                        <input type="email" class="form-input" id="user-email" required
+                               placeholder="مثال: ahmed@example.com"
+                               autocomplete="off">
+                        <small class="form-helper">سيستخدم لتسجيل الدخول</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">كلمة المرور *</label>
+                        <div class="password-input-container">
+                            <input type="password" class="form-input" id="user-password" required
+                                   placeholder="6 أحرف على الأقل"
+                                   minlength="6"
+                                   autocomplete="new-password">
+                            <button type="button" class="password-toggle-btn" onclick="app.togglePasswordVisibility('user-password', this)">
+                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                        </div>
+                        <small class="form-helper">6 أحرف على الأقل</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الاسم الأول</label>
+                        <input type="text" class="form-input" id="user-first-name"
+                               placeholder="اختياري"
+                               autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الاسم الأخير</label>
+                        <input type="text" class="form-input" id="user-last-name"
+                               placeholder="اختياري"
+                               autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الدور *</label>
+                        <select class="form-select" id="user-role">
+                            <option value="user" selected>👤 مستخدم - صلاحيات عادية</option>
+                            <option value="manager">👔 مدير - إدارة المجتمعات والمجموعات</option>
+                            <option value="admin">⭐ أدمن - صلاحيات كاملة</option>
+                        </select>
+                        <small class="form-helper">اختر الصلاحيات المناسبة للمستخدم</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('add-user-modal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="app.submitUserForm()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; margin-left: 8px;">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                    إضافة مستخدم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Group Modal -->
+    <div class="modal-overlay" id="add-group-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة مجموعة جديدة</h3>
+                <button class="modal-close" onclick="app.closeModal('add-group-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-group-form">
+                    <div class="form-group">
+                        <label class="form-label">اسم المجموعة *</label>
+                        <input type="text" class="form-input" id="group-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الوصف</label>
+                        <textarea class="form-textarea" id="group-description"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('add-group-modal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="app.submitGroupForm()">إضافة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Group Task Modal -->
+    <div class="modal-overlay" id="add-group-task-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">إضافة مهمة جديدة</h3>
+                <button class="modal-close" onclick="app.closeModal('add-group-task-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-group-task-form" onsubmit="event.preventDefault(); app.submitGroupTaskForm();">
+                    <div class="form-group">
+                        <label class="form-label">عنوان المهمة *</label>
+                        <input type="text" class="form-input" id="group-task-title" required
+                               placeholder="مثال: تصميم الواجهة الرئيسية"
+                               autocomplete="off">
+                        <small class="form-helper">عنوان واضح ومختصر للمهمة</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الوصف *</label>
+                        <textarea class="form-textarea" id="group-task-description" required
+                                  placeholder="اكتب وصفاً تفصيلياً للمهمة..."
+                                  rows="4"></textarea>
+                        <small class="form-helper">تفاصيل المهمة والمتطلبات</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الأولوية *</label>
+                        <select class="form-select" id="group-task-priority">
+                            <option value="LOW">🟢 منخفضة - يمكن تأجيلها</option>
+                            <option value="MEDIUM" selected>🟡 متوسطة - مهمة عادية</option>
+                            <option value="HIGH">🔴 عالية - مهمة عاجلة</option>
+                        </select>
+                        <small class="form-helper">حدد مدى أهمية المهمة</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الموعد النهائي *</label>
+                        <input type="datetime-local" class="form-input" id="group-task-deadline" required>
+                        <small class="form-helper">آخر موعد لإنجاز المهمة</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">تعيين المهمة إلى *</label>
+                        <div id="group-members-list" class="members-checkbox-list">
+                            <!-- Will be populated dynamically with group members -->
+                        </div>
+                        <small class="form-helper">اختر الأعضاء المسؤولين عن هذه المهمة</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('add-group-task-modal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="app.submitGroupTaskForm()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px; margin-left: 8px;">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                    إضافة مهمة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirm-title">تأكيد</h3>
+                <button class="modal-close" onclick="app.closeConfirmModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message" style="text-align: center; font-size: 1rem; line-height: 1.6;"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeConfirmModal()">إلغاء</button>
+                <button class="btn btn-danger" id="confirm-btn" onclick="app.confirmAction()">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Community Modal -->
+    <div class="modal-overlay" id="edit-community-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">تعديل المجتمع</h3>
+                <button class="modal-close" onclick="app.closeModal('edit-community-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-community-form">
+                    <div class="form-group">
+                        <label class="form-label">اسم المجتمع *</label>
+                        <input type="text" class="form-input" id="edit-community-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الوصف</label>
+                        <textarea class="form-textarea" id="edit-community-description"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('edit-community-modal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="app.submitEditCommunityForm()">حفظ التعديلات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Group Modal -->
+    <div class="modal-overlay" id="edit-group-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">تعديل المجموعة</h3>
+                <button class="modal-close" onclick="app.closeModal('edit-group-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-group-form">
+                    <div class="form-group">
+                        <label class="form-label">اسم المجموعة *</label>
+                        <input type="text" class="form-input" id="edit-group-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">الوصف</label>
+                        <textarea class="form-textarea" id="edit-group-description"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('edit-group-modal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="app.submitEditGroupForm()">حفظ التعديلات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Community Members Modal -->
+    <div class="modal-overlay" id="manage-community-members-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">إدارة أعضاء المجتمع</h3>
+                <button class="modal-close" onclick="app.closeModal('manage-community-members-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="community-members-list" style="max-height: 400px; overflow-y: auto;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('manage-community-members-modal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Group Members Modal -->
+    <div class="modal-overlay" id="manage-group-members-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">إدارة أعضاء المجموعة</h3>
+                <button class="modal-close" onclick="app.closeModal('manage-group-members-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="group-members-manage-list" style="max-height: 400px; overflow-y: auto;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="app.closeModal('manage-group-members-modal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Recording Overlay -->
+    <div class="voice-recording-overlay" id="voice-recording-overlay">
+        <div class="voice-recording-container">
+            <div class="voice-recording-animation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="width: 50px; height: 50px;">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+            </div>
+            <div class="voice-recording-time" id="recording-time">00:00</div>
+            <div class="voice-recording-text">جاري التسجيل...</div>
+            <div class="voice-recording-buttons">
+                <button class="btn-recording cancel" onclick="app.cancelVoiceRecording()">إلغاء</button>
+                <button class="btn-recording send" onclick="app.sendVoiceRecording()">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Preview Overlay -->
+    <div class="voice-recording-overlay" id="file-preview-overlay">
+        <div class="file-preview-container">
+            <div class="file-preview-header">
+                <button class="btn-icon" onclick="app.cancelFileAttachment()" style="color: white;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <h3 style="color: white; margin: 0;">معاينة الملف</h3>
+                <div style="width: 40px;"></div>
+            </div>
+            <div class="file-preview-content" id="file-preview-content">
+                <!-- File preview will be inserted here -->
+            </div>
+            <div class="file-preview-input-container">
+                <input type="text" id="file-caption-input" class="file-caption-input" placeholder="أضف تعليق...">
+                <button class="btn-send" onclick="app.sendFileAttachment()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts - Load in correct order! -->
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/notifications.js"></script>
+    <script src="/static/js/firebase-config.js"></script>
+    <script src="/static/js/app.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        // PWA Install Prompt
+        let deferredPrompt;
+        const installButton = document.getElementById('install-button');
+
+        // Show install button on page load (for manual instructions)
+        window.addEventListener('load', () => {
+            // Check if not already installed
+            if (!window.matchMedia('(display-mode: standalone)').matches && !window.navigator.standalone) {
+                if (installButton) {
+                    installButton.style.display = 'flex';
+                }
+            }
+        });
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('💾 PWA install prompt available');
+            // Prevent the mini-infobar from appearing on mobile
+            e.preventDefault();
+            // Stash the event so it can be triggered later
+            deferredPrompt = e;
+            // Show install button
+            if (installButton) {
+                installButton.style.display = 'flex';
+            }
+        });
+
+        if (installButton) {
+            installButton.addEventListener('click', async () => {
+                if (!deferredPrompt) {
+                    // Check if already installed
+                    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+                        alert('التطبيق مثبت بالفعل! ✅');
+                        return;
+                    }
+
+                    // Show manual install instructions
+                    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                    const isAndroid = /Android/i.test(navigator.userAgent);
+                    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+                    let message = '';
+                    if (isAndroid) {
+                        message = 'لتثبيت التطبيق على أندرويد:\n\n' +
+                                '1. اضغط على القائمة (⋮) في المتصفح\n' +
+                                '2. اختر "تثبيت التطبيق" أو "Add to Home screen"\n' +
+                                '3. اضغط "تثبيت"\n\n' +
+                                'ملاحظة: قد تحتاج لاستخدام التطبيق لبضع ثوانٍ أولاً';
+                    } else if (isIOS) {
+                        message = 'لتثبيت التطبيق على آيفون:\n\n' +
+                                '1. اضغط على زر المشاركة (⬆️)\n' +
+                                '2. اختر "Add to Home Screen"\n' +
+                                '3. اضغط "Add"';
+                    } else {
+                        message = 'لتثبيت التطبيق:\n\n' +
+                                '1. اضغط على أيقونة التثبيت في شريط العنوان\n' +
+                                '2. أو افتح قائمة المتصفح واختر "تثبيت التطبيق"\n\n' +
+                                'ملاحظة: قد تحتاج لاستخدام التطبيق لبضع ثوانٍ أولاً';
+                    }
+
+                    alert(message);
+                    return;
+                }
+
+                // Show the install prompt
+                deferredPrompt.prompt();
+
+                // Wait for the user to respond to the prompt
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response to the install prompt: ${outcome}`);
+
+                if (outcome === 'accepted') {
+                    console.log('✅ User accepted the install prompt');
+                } else {
+                    console.log('❌ User dismissed the install prompt');
+                }
+
+                // Clear the deferredPrompt
+                deferredPrompt = null;
+                installButton.style.display = 'none';
+            });
+        }
+
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA was installed successfully!');
+            deferredPrompt = null;
+            if (installButton) {
+                installButton.style.display = 'none';
+            }
+        });
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    // Register main service worker
+                    const mainSW = await navigator.serviceWorker.register('/static/sw.js');
+                    console.log('✅ Main SW registered:', mainSW);
+
+                    // Register Firebase messaging service worker
+                    const firebaseSW = await navigator.serviceWorker.register('/static/firebase-messaging-sw.js');
+                    console.log('✅ Firebase SW registered:', firebaseSW);
+                } catch (error) {
+                    console.error('❌ SW registration failed:', error);
+                }
+            });
+        }
+
+        // Initialize Firebase notifications when app loads
+        window.addEventListener('load', async () => {
+            // Wait for user to login
+            setTimeout(async () => {
+                if (localStorage.getItem('access_token')) {
+                    console.log('🔑 User is logged in, initializing Firebase...');
+                    const success = await firebaseNotifications.init();
+                    if (success) {
+                        console.log('✅ Firebase notifications initialized!');
+                    } else {
+                        console.log('⚠️ Firebase notifications not available');
+                    }
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
+
